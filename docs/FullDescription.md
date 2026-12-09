@@ -53,7 +53,7 @@ Settings are in `plugins/GhastSpeed/config.yml`. When the plugin is updated, new
 
 ## Usage statistics
 
-The plugin sends anonymous usage statistics to [bStats](https://bstats.org/plugin/bukkit/GhastSpeed/35948): bStats' standard data, how many harnesses were enchanted in anvils since the last report, the kind of enchantment configured (Soul Speed, another vanilla enchantment or a datapack one, never its name) and whether anvil enchanting is on. To opt out, set `enabled: false` in `plugins/bStats/config.yml` and restart. That file covers every plugin that uses bStats.
+The plugin sends anonymous usage statistics to [bStats](https://bstats.org/plugin/bukkit/GhastSpeed/35948): bStats' standard data, how many harnesses were enchanted in anvils since the last report, the configured enchantment's key (for example `minecraft:soul_speed`, or a datapack enchantment's own key) and whether anvil enchanting is on. To opt out, set `enabled: false` in `plugins/bStats/config.yml` and restart. That file covers every plugin that uses bStats.
 
 ## Source and issues
 

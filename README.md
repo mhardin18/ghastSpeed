@@ -55,7 +55,7 @@ The plugin sends anonymous usage statistics to [bStats](https://bstats.org/plugi
 
 - bStats' standard data: server software and Minecraft version, Java version, the plugin version, the number of players online, the core count and OS, and a rough location (the country, which bStats works out from the IP address; it doesn't store IPs).
 - A `harnesses_enchanted` line chart: how many harnesses were enchanted in anvils (taken out of the anvil by a player) since the last report.
-- An `enchantment` chart: which kind of enchantment is configured, "Soul Speed (default)", "Another vanilla enchantment" or "Datapack enchantment". The enchantment's name is never sent, so no server can be picked out by it.
+- An `enchantment` chart: the configured enchantment's key, for example `minecraft:soul_speed`, or a datapack enchantment's own key.
 - An `anvil_enchanting` chart: whether `anvil-enchanting` is on or off.
 
 The data is collected every 30 minutes on the main thread, and bStats sends it from its own thread.

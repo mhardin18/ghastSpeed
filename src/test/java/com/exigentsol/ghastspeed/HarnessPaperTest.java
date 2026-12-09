@@ -208,12 +208,6 @@ class HarnessPaperTest {
         assertEquals(0, plugin.anvil().takeEnchantedCount(), "reset after each report");
     }
 
-    @Test
-    void usageStatsNeverNameTheEnchantment() {
-        assertEquals(UsageStats.DEFAULT, UsageStats.kind(Enchantment.SOUL_SPEED));
-        assertEquals(UsageStats.VANILLA, UsageStats.kind(Enchantment.SWIFT_SNEAK));
-    }
-
     /** Fire PrepareAnvilEvent for these items (MockBukkit has no anvil view, so a small fake one). */
     private Anvil anvil(ItemStack left, ItemStack right, String renameText) {
         PlayerMock player = server.addPlayer();
