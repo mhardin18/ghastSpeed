@@ -95,12 +95,15 @@ def run_batch(r, log, batch, keep, results):
                 except Exception as e:
                     outcome = [(False, f"check failed: {type(e).__name__}: {e}")]
                 errors = unexpected_errors(c.log_lines(), s["allow_errors"])
+                was_done = i in done
                 if errors:
                     done[i] = ("FAIL", c.elapsed(), outcome + [(False, f"server error during the scenario: {errors[0][:200]}")])
                 elif all(ok for ok, _ in outcome):
                     done[i] = ("PASS", c.elapsed(), outcome)
                 elif c.elapsed() > s["timeout"]:
                     done[i] = ("FAIL", c.elapsed(), outcome)
+                if i in done and not was_done:
+                    c.finish()
             left = [s["name"] for i, s in batch if i not in done]
             if left and len(left) != last:
                 print(f"  {len(batch) - len(left)}/{len(batch)} finished; waiting on {', '.join(left)}", flush=True)

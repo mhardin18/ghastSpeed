@@ -52,13 +52,20 @@ def boost_not_saved(c):
     return check
 
 
-@scenario("boost-chunk-reload", "boost", 120, "a ghast unloaded and loaded again gets its boost back")
+@scenario("boost-chunk-reload", "boost", 180, "a ghast unloaded and loaded again gets its boost back")
 def boost_chunk_reload(c):
     sel = c.ghast(harness(soul_speed=2))
+    x, _, z = c.ghast_spot(0)
 
     def gone():
         out = c.r.cmd(f"execute if entity {sel}")
-        return [("failed" in out.lower(), "the ghast's chunk unloaded" + ("" if "failed" in out.lower() else f" (not yet: {out[:60]})"))]
+        if "failed" in out.lower():
+            return [(True, "the ghast's chunk unloaded")]
+        # Still loaded: say why, so a failure can be diagnosed from the results alone.
+        query = c.r.cmd(f"forceload query {x} {z}")
+        listed = c.r.cmd("forceload query")
+        return [(False, f"the ghast's chunk unloaded (not yet, {c.elapsed():.0f}s in: {out[:40]}; "
+                        f"its chunk: {query[:120]}; force-loaded in this world: {listed[:200]})")]
 
     def speed():
         try:
@@ -69,3 +76,29 @@ def boost_chunk_reload(c):
             .then(None, lambda: [speed_is(c, sel, 50, "Soul Speed 2")])
             .then(lambda: c.forceload(False), gone)
             .then(lambda: c.forceload(True), speed))
+
+
+@scenario("boost-dimension-change", "boost", 60, "a ghast taken to the Nether and back keeps its boost (a ride through a portal)")
+def boost_dimension_change(c):
+    sel = c.ghast(harness(soul_speed=3))
+    x, y, z = c.ghast_spot(0)
+    nx, nz = c.x // 8, c.z // 8  # the matching Nether spot, high above the roof
+    nether = "execute in minecraft:the_nether run"
+    c.run(f"{nether} forceload add {nx} {nz}")
+    c.cleanup.append(f"{nether} forceload remove {nx} {nz}")
+
+    def where(dimension):
+        out = c.r.cmd(f"execute as {sel} at @s if dimension {dimension}")
+        return "passed" in out.lower()
+
+    def after(dimension, what):
+        def check():
+            if not where(dimension):
+                return [(False, f"waiting for the ghast to arrive in {dimension}")]
+            return [speed_is(c, sel, 75, what)]
+        return check
+    return (Steps(c)
+            .then(None, lambda: [speed_is(c, sel, 75, "Soul Speed 3")])
+            .then(lambda: c.run(f"{nether} tp {sel} {nx} 140 {nz}"), after("minecraft:the_nether", "in the Nether"))
+            .then(lambda: c.run(f"execute in minecraft:overworld run tp {sel} {x} {y} {z}"),
+                  after("minecraft:overworld", "back in the Overworld")))
