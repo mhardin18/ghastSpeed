@@ -11,5 +11,5 @@ permissions:
     description: /gs info - the boost of the happy ghast you ride or look at, or of the harness in your hand.
     default: true
   ghastspeed.admin:
-    description: /gs config and /gs reload.
+    description: /gs config, /gs reload and /gs version, and being told about new releases on join.
     default: op

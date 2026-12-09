@@ -27,3 +27,8 @@ def config_list(c):
 @scenario("alias", "commands", 20, "/ghastspeed works as well as /gs")
 def alias(c):
     return lambda: [_reply_has(c, "ghastspeed help", "/gs info")]
+
+
+@scenario("version", "commands", 20, "/gs version names the installed version")
+def version(c):
+    return lambda: [_reply_has(c, "gs version", "GhastSpeed ", "on Minecraft")]

@@ -108,7 +108,7 @@ Every run saves its results in `~/claude/itest-results/ghastspeed/<date>-<time>-
 | --- | --- | --- |
 | `boost` | 6 | The speed a harness gives: Soul Speed I to III, nothing without the enchantment, a level past the list, putting the harness on and off, that the boost is never saved with the ghast, and that a ghast whose chunk unloads and loads again gets its boost back |
 | `config` | 9 | `/gs config` and config.yml: changing the boost list, more levels than three, changing the enchantment, refusing bad values, editing the file and `/gs reload`, a YAML mistake, `default`, the `debug` log lines, and `anvil-enchanting` |
-| `commands` | 4 | `/gs help`, `/gs info` from the console, `/gs config` listing and explaining settings, and the `/ghastspeed` alias |
+| `commands` | 5 | `/gs help`, `/gs info` from the console, `/gs config` listing and explaining settings, the `/ghastspeed` alias, and `/gs version` naming the installed version |
 
 Run `python3 -I tools/itest/run.py --list` for every scenario with its timeout and what it
 checks.

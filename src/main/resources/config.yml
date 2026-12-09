@@ -17,5 +17,10 @@ speed-boost-percent: [25, 50, 75]
 # the ghastspeed.enchant permission, which everyone has unless you take it away.
 anvil-enchanting: true
 
+# Once a week (and a minute after startup), check GitHub for a newer GhastSpeed release. If there
+# is one for this server's Minecraft version, it's logged and admins are told once when they join.
+# Nothing is downloaded. /gs version checks right away.
+update-check: true
+
 # Log every boost given to or taken off a happy ghast.
 debug: false
