@@ -35,6 +35,7 @@ public class GhastSpeed extends JavaPlugin { // not final: MockBukkit subclasses
     private volatile YamlConfiguration loadedConfig;
     private HarnessBoost boost;
     private UpdateChecker updates;
+    private HarnessAnvil anvil;
     private org.bstats.bukkit.Metrics usageStats;
 
     @Override
@@ -49,7 +50,8 @@ public class GhastSpeed extends JavaPlugin { // not final: MockBukkit subclasses
             updates.configure(settings.updateCheck(), settings.updateCheckUrl());
         }
         getServer().getPluginManager().registerEvents(boost, this);
-        getServer().getPluginManager().registerEvents(new HarnessAnvil(this), this);
+        anvil = new HarnessAnvil(this);
+        getServer().getPluginManager().registerEvents(anvil, this);
         getServer().getPluginManager().registerEvents(updates, this);
         usageStats = UsageStats.start(this);
         registerCommand("ghastspeed", "GhastSpeed: enchanted harnesses make happy ghasts fly faster", List.of("gs"),
@@ -75,6 +77,10 @@ public class GhastSpeed extends JavaPlugin { // not final: MockBukkit subclasses
 
     HarnessBoost boost() {
         return boost;
+    }
+
+    HarnessAnvil anvil() {
+        return anvil;
     }
 
     /** config.yml as last loaded successfully (null before the first good load). */

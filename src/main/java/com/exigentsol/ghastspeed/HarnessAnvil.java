@@ -1,12 +1,20 @@
 package com.exigentsol.ghastspeed;
 
+import java.util.HashMap;
+import java.util.Map;
+import java.util.UUID;
+import java.util.concurrent.atomic.AtomicInteger;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
+import org.bukkit.GameMode;
 import org.bukkit.Material;
 import org.bukkit.enchantments.Enchantment;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
+import org.bukkit.entity.Player;
+import org.bukkit.event.inventory.InventoryClickEvent;
+import org.bukkit.event.inventory.InventoryCloseEvent;
 import org.bukkit.event.inventory.PrepareAnvilEvent;
 import org.bukkit.inventory.AnvilInventory;
 import org.bukkit.inventory.ItemStack;
@@ -25,7 +33,14 @@ final class HarnessAnvil implements Listener {
 
     static final String PERMISSION = "ghastspeed.enchant";
 
+    /** The anvil's result slot (raw slot number in its view). */
+    static final int RESULT_SLOT = 2;
+
     private final GhastSpeed plugin;
+    /** The harness each player's anvil offers right now, so taking it can be counted. */
+    private final Map<UUID, ItemStack> offers = new HashMap<>();
+    /** Harnesses enchanted (taken out of an anvil) since bStats last asked. */
+    private final AtomicInteger enchanted = new AtomicInteger();
 
     HarnessAnvil(GhastSpeed plugin) {
         this.plugin = plugin;
@@ -33,6 +48,7 @@ final class HarnessAnvil implements Listener {
 
     @EventHandler(priority = EventPriority.HIGH)
     void onPrepare(PrepareAnvilEvent event) {
+        offers.remove(event.getView().getPlayer().getUniqueId());
         Settings settings = plugin.settings();
         if (!settings.anvilEnchanting() || !event.getView().getPlayer().hasPermission(PERMISSION)) {
             return;
@@ -75,7 +91,37 @@ final class HarnessAnvil implements Listener {
         }
         result.setItemMeta(meta);
         event.setResult(result);
+        offers.put(event.getView().getPlayer().getUniqueId(), result.clone());
         view.setRepairCost(cost(enchantment.getAnvilCost(), book, level, leftPenalty, rightPenalty, renamed));
+    }
+
+    /** Count a harness this plugin enchanted when the player takes it out of the anvil (for bStats). */
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    void onTake(InventoryClickEvent event) {
+        if (!(event.getView() instanceof AnvilView view) || event.getRawSlot() != RESULT_SLOT
+                || !(event.getWhoClicked() instanceof Player player)) {
+            return;
+        }
+        ItemStack mine = offers.get(player.getUniqueId());
+        ItemStack taken = event.getCurrentItem();
+        if (mine == null || taken == null || !taken.isSimilar(mine)) {
+            return;
+        }
+        if (player.getGameMode() != GameMode.CREATIVE && player.getLevel() < view.getRepairCost()) {
+            return; // vanilla won't hand it over
+        }
+        offers.remove(player.getUniqueId());
+        enchanted.incrementAndGet();
+    }
+
+    @EventHandler(priority = EventPriority.MONITOR)
+    void onClose(InventoryCloseEvent event) {
+        offers.remove(event.getPlayer().getUniqueId());
+    }
+
+    /** Harnesses enchanted since the last call (bStats asks every 30 minutes). */
+    int takeEnchantedCount() {
+        return enchanted.getAndSet(0);
     }
 
     /** Vanilla's rule: two equal levels make the next one (up to the maximum), else the higher one counts. */

@@ -186,7 +186,32 @@ class HarnessPaperTest {
         assertEquals(50, plugin.boost().boostOf(harness(Enchantment.SOUL_SPEED, 5)).percent());
     }
 
-    private record Anvil(PrepareAnvilEvent event, AtomicInteger cost) {
+    private record Anvil(PrepareAnvilEvent event, AtomicInteger cost, AnvilView view, PlayerMock player) {
+        /** The player clicks the result slot (as taking it out). */
+        void take(ServerMock server) {
+            server.getPluginManager().callEvent(new org.bukkit.event.inventory.InventoryClickEvent(view,
+                    org.bukkit.event.inventory.InventoryType.SlotType.RESULT, HarnessAnvil.RESULT_SLOT,
+                    org.bukkit.event.inventory.ClickType.LEFT, org.bukkit.event.inventory.InventoryAction.PICKUP_ALL));
+        }
+    }
+
+    @Test
+    void takingAnEnchantedHarnessIsCountedOnce() {
+        Anvil anvil = anvil(harness(Enchantment.SOUL_SPEED, 0), book(Enchantment.SOUL_SPEED, 3), null);
+        anvil.player().setLevel(0);
+        anvil.take(server);
+        assertEquals(0, plugin.anvil().takeEnchantedCount(), "not enough levels: vanilla keeps the result");
+        anvil.player().setLevel(30);
+        anvil.take(server);
+        anvil.take(server);
+        assertEquals(1, plugin.anvil().takeEnchantedCount(), "counted once");
+        assertEquals(0, plugin.anvil().takeEnchantedCount(), "reset after each report");
+    }
+
+    @Test
+    void usageStatsNeverNameTheEnchantment() {
+        assertEquals(UsageStats.DEFAULT, UsageStats.kind(Enchantment.SOUL_SPEED));
+        assertEquals(UsageStats.VANILLA, UsageStats.kind(Enchantment.SWIFT_SNEAK));
     }
 
     /** Fire PrepareAnvilEvent for these items (MockBukkit has no anvil view, so a small fake one). */
@@ -196,6 +221,7 @@ class HarnessPaperTest {
         inventory.setFirstItem(left);
         inventory.setSecondItem(right);
         AtomicInteger cost = new AtomicInteger(-1);
+        ItemStack[] result = new ItemStack[1];
         AnvilView view = (AnvilView) Proxy.newProxyInstance(getClass().getClassLoader(), new Class<?>[] {AnvilView.class},
                 (proxy, method, args) -> switch (method.getName()) {
                     case "getPlayer" -> player;
@@ -206,6 +232,9 @@ class HarnessPaperTest {
                         yield null;
                     }
                     case "getRepairCost" -> cost.get();
+                    case "getItem" -> (Integer) args[0] == HarnessAnvil.RESULT_SLOT ? result[0] : null;
+                    case "convertSlot" -> args[0];
+                    case "getType" -> InventoryType.ANVIL;
                     case "hashCode" -> System.identityHashCode(proxy);
                     case "equals" -> proxy == args[0];
                     case "toString" -> "FakeAnvilView";
@@ -213,6 +242,7 @@ class HarnessPaperTest {
                 });
         PrepareAnvilEvent event = new PrepareAnvilEvent(view, null);
         server.getPluginManager().callEvent(event);
-        return new Anvil(event, cost);
+        result[0] = event.getResult();
+        return new Anvil(event, cost, view, player);
     }
 }

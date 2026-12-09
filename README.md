@@ -54,8 +54,8 @@ The plugin sends anonymous usage statistics to [bStats](https://bstats.org/plugi
 **What is sent:**
 
 - bStats' standard data: server software and Minecraft version, Java version, the plugin version, the number of players online, the core count and OS, and a rough location (the country, which bStats works out from the IP address; it doesn't store IPs).
-- A `boosted_ghasts` chart: how many loaded happy ghasts have a boost, only as a range (0, 1, 2-5, 6-10, 11-25 or over 25).
-- An `enchantment` chart: the configured enchantment key.
+- A `harnesses_enchanted` line chart: how many harnesses were enchanted in anvils (taken out of the anvil by a player) since the last report.
+- An `enchantment` chart: which kind of enchantment is configured, "Soul Speed (default)", "Another vanilla enchantment" or "Datapack enchantment". The enchantment's name is never sent, so no server can be picked out by it.
 - An `anvil_enchanting` chart: whether `anvil-enchanting` is on or off.
 
 The data is collected every 30 minutes on the main thread, and bStats sends it from its own thread.
