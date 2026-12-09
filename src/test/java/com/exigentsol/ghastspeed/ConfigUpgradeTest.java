@@ -25,7 +25,7 @@ class ConfigUpgradeTest {
     void missingSettingsAreAddedWithTheirExplanationAndValuesKept() throws Exception {
         String old = "enchantment: minecraft:swift_sneak # mine\nspeed-boost-percent: [5, 10]\n";
         ConfigUpgrade.Result result = ConfigUpgrade.addMissing(old, shipped());
-        assertEquals(List.of("anvil-enchanting", "debug"), result.added());
+        assertEquals(List.of("anvil-enchanting", "update-check", "debug"), result.added());
         YamlConfiguration y = new YamlConfiguration();
         y.loadFromString(result.text());
         assertEquals("minecraft:swift_sneak", y.getString("enchantment"));

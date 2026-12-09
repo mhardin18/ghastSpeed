@@ -13,13 +13,15 @@ import org.bukkit.enchantments.Enchantment;
  * The settings from config.yml, checked. A value that can't be used is replaced by its default
  * and explained in {@link #warnings()}; each warning starts with the setting's name.
  */
-record Settings(Enchantment enchantment, List<Double> boostPercent, boolean anvilEnchanting, boolean debug,
-                List<String> warnings) {
+record Settings(Enchantment enchantment, List<Double> boostPercent, boolean anvilEnchanting, boolean updateCheck,
+                String updateCheckUrl, boolean debug, List<String> warnings) {
 
     static final String DEFAULT_ENCHANTMENT = "minecraft:soul_speed";
     static final List<Double> DEFAULT_BOOST = List.of(25.0, 50.0, 75.0);
     /** The largest boost one level may give (in percent): 100 times as fast is already unflyable. */
     static final double MAX_PERCENT = 10_000;
+    /** Not in config.yml: where the update check asks for releases (the in-game tests point it at a fake server). */
+    static final String UPDATE_CHECK_URL = "update-check-url";
 
     static Settings read(YamlConfiguration config) {
         List<String> warnings = new ArrayList<>();
@@ -47,8 +49,10 @@ record Settings(Enchantment enchantment, List<Double> boostPercent, boolean anvi
             boost = new ArrayList<>(DEFAULT_BOOST);
         }
         boolean anvil = config.getBoolean("anvil-enchanting", true);
+        boolean updateCheck = config.getBoolean("update-check", true);
+        String updateCheckUrl = config.getString(UPDATE_CHECK_URL, UpdateChecker.DEFAULT_URL);
         boolean debug = config.getBoolean("debug", false);
-        return new Settings(enchantment, List.copyOf(boost), anvil, debug, List.copyOf(warnings));
+        return new Settings(enchantment, List.copyOf(boost), anvil, updateCheck, updateCheckUrl, debug, List.copyOf(warnings));
     }
 
     /** The boost in percent for a level of the enchantment: 0 below level I, the last entry above the list. */

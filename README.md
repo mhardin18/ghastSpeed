@@ -22,6 +22,7 @@ The command is `/ghastspeed`, or `/gs` for short.
 - `/gs config <setting>` shows a setting's value and an explanation.
 - `/gs config <setting> <value>` changes that line in config.yml and applies it. The value `default` restores the default. If the plugin refuses a value, it is put back.
 - `/gs reload` reads config.yml again.
+- `/gs version` shows the installed version and checks right away for a newer release (see Update check).
 - `/gs help` lists the commands you may use.
 
 ## Permissions
@@ -30,7 +31,7 @@ The command is `/ghastspeed`, or `/gs` for short.
 | --- | --- | --- |
 | `ghastspeed.enchant` | everyone | Putting the enchantment on a harness in an anvil |
 | `ghastspeed.info` | everyone | `/gs info` |
-| `ghastspeed.admin` | op | `/gs config` and `/gs reload` |
+| `ghastspeed.admin` | op | `/gs config`, `/gs reload`, `/gs version`, and a notice about a new release when the admin joins |
 
 ## Settings
 
@@ -39,7 +40,27 @@ Settings are in `plugins/GhastSpeed/config.yml`. When the plugin is updated, new
 - `enchantment` (default `minecraft:soul_speed`): the enchantment that gives the boost, as its key. `soul_speed` works too. Any enchantment works, including one from a datapack.
 - `speed-boost-percent` (default `[25, 50, 75]`): the boost for each level, in percent. The first number is level I, the second level II, and so on. List as many levels as the enchantment has. A level above the list uses the last number. 100 means twice as fast. Each number must be from 0 to 10000.
 - `anvil-enchanting` (default `true`): let players put the enchantment on a harness in an anvil. They also need `ghastspeed.enchant`.
+- `update-check` (default `true`): look for a newer GhastSpeed release on GitHub (see Update check).
 - `debug` (default `false`): log every boost given to or taken off a happy ghast.
+
+## Update check
+
+With `update-check` on (the default), the plugin asks GitHub's releases API (repository `mhardin18/ghastSpeed`) a minute after startup and then once a week whether there is a newer release for this server's Minecraft version. Release tags look like `v<version>-paper<minecraft version>`. If there is one, it is logged, and players with `ghastspeed.admin` are told once per release, a few seconds after they join. Nothing is downloaded. A failed check is not reported as an error; it is only logged when `debug` is on. `/gs version` checks right away.
+
+## Usage statistics (bStats)
+
+The plugin sends anonymous usage statistics to [bStats](https://bstats.org/plugin/bukkit/GhastSpeed/35948). The numbers are public on that page.
+
+**What is sent:**
+
+- bStats' standard data: server software and Minecraft version, Java version, the plugin version, the number of players online, the core count and OS, and a rough location (the country, which bStats works out from the IP address; it doesn't store IPs).
+- A `harnesses_enchanted` line chart: how many harnesses were enchanted in anvils (taken out of the anvil by a player) since the last report.
+- An `enchantment` chart: the configured enchantment's key, for example `minecraft:soul_speed`, or a datapack enchantment's own key.
+- An `anvil_enchanting` chart: whether `anvil-enchanting` is on or off.
+
+The data is collected every 30 minutes on the main thread, and bStats sends it from its own thread.
+
+**To opt out,** set `enabled: false` in `plugins/bStats/config.yml` and restart. That one file covers every plugin on the server that uses bStats. There is no setting for it in GhastSpeed's `config.yml`.
 
 ## Requirements
 
@@ -73,3 +94,7 @@ The report is at `build/reports/jacoco/test/html/index.html`.
 GPL-3.0 (see LICENSE).
 
 Copyright (C) 2026 Exigent Solutions, LLC
+
+### Third-party software
+
+The jar bundles [bStats](https://github.com/Bastian/bStats-Metrics) (MIT licence), relocated into the plugin's own package.

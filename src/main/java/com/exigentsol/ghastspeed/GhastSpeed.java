@@ -34,18 +34,26 @@ public class GhastSpeed extends JavaPlugin { // not final: MockBukkit subclasses
     private volatile Settings settings;
     private volatile YamlConfiguration loadedConfig;
     private HarnessBoost boost;
+    private UpdateChecker updates;
+    private HarnessAnvil anvil;
+    private org.bstats.bukkit.Metrics usageStats;
 
     @Override
     public void onEnable() {
         saveDefaultConfig();
         addMissingSettings();
         boost = new HarnessBoost(this);
+        updates = new UpdateChecker(this);
         String problem = loadSettings();
         if (problem != null) {
             getLogger().warning(problem + " Using the default settings until it's fixed and /gs reload is run.");
+            updates.configure(settings.updateCheck(), settings.updateCheckUrl());
         }
         getServer().getPluginManager().registerEvents(boost, this);
-        getServer().getPluginManager().registerEvents(new HarnessAnvil(this), this);
+        anvil = new HarnessAnvil(this);
+        getServer().getPluginManager().registerEvents(anvil, this);
+        getServer().getPluginManager().registerEvents(updates, this);
+        usageStats = UsageStats.start(this);
         registerCommand("ghastspeed", "GhastSpeed: enchanted harnesses make happy ghasts fly faster", List.of("gs"),
                 new Command());
     }
@@ -55,6 +63,12 @@ public class GhastSpeed extends JavaPlugin { // not final: MockBukkit subclasses
         if (boost != null) {
             boost.removeAll();
         }
+        if (updates != null) {
+            updates.stop();
+        }
+        if (usageStats != null) {
+            usageStats.shutdown();
+        }
     }
 
     Settings settings() {
@@ -63,6 +77,10 @@ public class GhastSpeed extends JavaPlugin { // not final: MockBukkit subclasses
 
     HarnessBoost boost() {
         return boost;
+    }
+
+    HarnessAnvil anvil() {
+        return anvil;
     }
 
     /** config.yml as last loaded successfully (null before the first good load). */
@@ -116,6 +134,7 @@ public class GhastSpeed extends JavaPlugin { // not final: MockBukkit subclasses
             getLogger().warning(warning);
         }
         boost.refreshAll();
+        updates.configure(settings.updateCheck(), settings.updateCheckUrl());
         return null;
     }
 
@@ -278,6 +297,8 @@ public class GhastSpeed extends JavaPlugin { // not final: MockBukkit subclasses
                     " - show or change a setting", NamedTextColor.GRAY)));
             sender.sendMessage(Component.text("/gs reload", NamedTextColor.AQUA).append(Component.text(
                     " - read config.yml again", NamedTextColor.GRAY)));
+            sender.sendMessage(Component.text("/gs version", NamedTextColor.AQUA).append(Component.text(
+                    " - the installed version, and check for a newer one", NamedTextColor.GRAY)));
         }
     }
 
@@ -317,6 +338,11 @@ public class GhastSpeed extends JavaPlugin { // not final: MockBukkit subclasses
                             config.run(sender, args);
                         }
                     }
+                    case "version" -> {
+                        if (allowed(sender, ADMIN, sub)) {
+                            updates.report(sender);
+                        }
+                    }
                     default -> {
                         sender.sendMessage(Component.text("Unknown command '" + sub + "'.", NamedTextColor.RED));
                         help(sender);
@@ -341,10 +367,10 @@ public class GhastSpeed extends JavaPlugin { // not final: MockBukkit subclasses
             if (args.length <= 1) {
                 String prefix = args.length == 0 ? "" : args[0].toLowerCase(Locale.ROOT);
                 List<String> out = new ArrayList<>();
-                for (String sub : List.of("help", "info", "config", "reload")) {
+                for (String sub : List.of("help", "info", "config", "reload", "version")) {
                     boolean may = switch (sub) {
                         case "info" -> sender.hasPermission(INFO);
-                        case "config", "reload" -> sender.hasPermission(ADMIN);
+                        case "config", "reload", "version" -> sender.hasPermission(ADMIN);
                         default -> true;
                     };
                     if (may && sub.startsWith(prefix)) {
