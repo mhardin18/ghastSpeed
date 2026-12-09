@@ -1,0 +1,5 @@
+name: GhastSpeed
+version: '${version}'
+main: com.exigentsol.ghastspeed.GhastSpeed
+api-version: '26.3'
+description: GhastSpeed (in development).
