@@ -1,6 +1,6 @@
 # Changelog
 
-All versions are for **Paper 26.3** (Java 25).
+All versions are for **Paper 26.1.2 or newer** (Java 25).
 
 ## 0.1.0 (in progress)
 
@@ -17,3 +17,4 @@ All versions are for **Paper 26.3** (Java 25).
 - Anonymous usage statistics on [bStats](https://bstats.org/plugin/bukkit/GhastSpeed/35948) (plugin id 35948): bStats' standard data plus three charts, `harnesses_enchanted` (how many harnesses were enchanted in anvils since the last report), `enchantment` (the configured enchantment's key, for example `minecraft:soul_speed`, or a datapack enchantment's own key) and `anvil_enchanting`. Opt out with `enabled: false` in `plugins/bStats/config.yml` and a restart. The jar bundles bStats (MIT licence), relocated into the plugin's own package.
 - `update-check` (default `true`): a minute after startup and then weekly, ask GitHub for a newer release for this server's Minecraft version. A new release is logged and admins (`ghastspeed.admin`) are told once when they join. Nothing is downloaded. `/gs version` (admins) shows the installed version and checks right away.
 - New settings are added to an existing config.yml with their explanations when the plugin is updated; the old file is saved as `config-before-<version>.yml`.
+- Runs on Paper 26.1.2 or newer (26.1, 26.2 and 26.3). The build checks that the plugin compiles against the first stable 26.1 build, so nothing newer is used by mistake.

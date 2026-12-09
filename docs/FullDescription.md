@@ -48,7 +48,7 @@ Settings are in `plugins/GhastSpeed/config.yml`. When the plugin is updated, new
 
 ## Requirements
 
-- Paper 26.3
+- Paper 26.1.2 or newer (26.1, 26.2 or 26.3)
 - Java 25
 
 ## Usage statistics

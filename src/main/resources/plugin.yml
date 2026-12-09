@@ -1,7 +1,7 @@
 name: GhastSpeed
 version: '${version}'
 main: com.exigentsol.ghastspeed.GhastSpeed
-api-version: '26.3'
+api-version: '26.1'
 description: An enchanted harness (Soul Speed by default) makes the happy ghast wearing it fly faster.
 permissions:
   ghastspeed.enchant:

@@ -18,10 +18,11 @@ repositories {
     maven("https://repo.papermc.io/repository/maven-public/")
 }
 
-// The newest Paper API to build and test against, and the oldest Paper build the plugin supports.
-// Raise minPaperApi when the plugin starts using API that Paper added later.
+// The newest Paper API to build and test against, and the oldest Paper build the plugin supports:
+// 26.1.2 build 53, the first stable 26.1 build (the plugin needs Java 25, which Paper 26.x runs on).
+// Keep api-version in plugin.yml at the same Minecraft version (26.1).
 val paperApi = "26.3.build.244-stable"
-val minPaperApi = "26.3.build.244-stable"
+val minPaperApi = "26.1.2.build.53-stable"
 
 // The oldest supported API, used only to check the plugin still compiles against it.
 val minPaper: Configuration by configurations.creating

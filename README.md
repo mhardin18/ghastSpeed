@@ -64,7 +64,7 @@ The data is collected every 30 minutes on the main thread, and bStats sends it f
 
 ## Requirements
 
-- Paper 26.3
+- Paper 26.1.2 or newer (26.1, 26.2 or 26.3)
 - Java 25
 
 ## Building
