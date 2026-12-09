@@ -15,5 +15,5 @@ Versions are the plugin release each change came out with.
 - `smoke`: a quick set of five scenarios (`boost-levels`, `boost-none`, `boost-harness-on-off`, `config-levels-change`, `info-console`).
 
 ### Fixed
-- `boost-chunk-reload`: waits up to 180 s for the ghast's chunk to unload (was 120). While the chunk is still loaded, the check now says why: the `forceload query` result for the ghast's chunk and the force-loaded chunks in the world.
+- `boost-chunk-reload`: runs its ghast at its own spot, 512 blocks west of the other scenarios' spots, and force-loads and unloads only that spot. A force-loaded chunk also keeps the chunks up to 2 away loaded, and the spots are only 3 chunks apart, so the ghast's chunk never unloaded while other spots were force-loaded. The wait for the chunk to unload is now 90 s (was 180 s).
 - Failed scenarios: the log lines in the results stop when the scenario finishes, so they no longer include lines from scenarios that ran after it.

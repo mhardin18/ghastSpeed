@@ -11,6 +11,8 @@ anything that changes how tests are run, chosen or reported (`run.py`, `run-test
 - Each scenario gets its own spot in the sky at x=-1500, y=200. Spots are 48 blocks apart
   along z. This is away from CopperGolemClerk's test area at x=-500, so the two projects'
   tests don't touch each other's blocks or mobs.
+  - `boost-chunk-reload` uses its own spot 512 blocks west, because a force-loaded chunk
+    keeps its neighbours up to 2 chunks away loaded.
 - Chunks are force-loaded, so no player needs to be nearby.
 - The runner summons happy ghasts with `NoAI` (they stay put; the plugin doesn't need their
   AI) and an endless hidden Luck effect. Paper keeps a mob with an effect fully active, as

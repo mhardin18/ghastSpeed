@@ -1,5 +1,5 @@
 """boost: a harness's enchantment speeds up the happy ghast wearing it."""
-from arena import BASE_SPEED, Steps, harness, scenario, speed_is
+from arena import BASE_SPEED, Y, Steps, harness, scenario, speed_is
 
 
 @scenario("boost-levels", "boost", 30, "Soul Speed I, II and III harnesses give +25%, +50% and +75%")
@@ -52,10 +52,17 @@ def boost_not_saved(c):
     return check
 
 
-@scenario("boost-chunk-reload", "boost", 180, "a ghast unloaded and loaded again gets its boost back")
+@scenario("boost-chunk-reload", "boost", 90, "a ghast unloaded and loaded again gets its boost back")
 def boost_chunk_reload(c):
+    # A force-loaded chunk keeps the chunks up to 2 away loaded too, and the spots are only 3
+    # chunks apart, so this ghast goes to a spot of its own, 512 blocks from every other one.
+    fx, fz = c.x - 512, c.z
+    area = f"{fx} {fz} {fx + 15} {fz + 15}"
+    c.run(f"forceload add {area}")
     sel = c.ghast(harness(soul_speed=2))
-    x, _, z = c.ghast_spot(0)
+    x, z = fx + 8, fz + 8
+    c.run(f"tp {sel} {x} {Y} {z}")
+    c.cleanup += [f"kill @e[tag={c.tag}]", f"forceload remove {area}"]
 
     def gone():
         out = c.r.cmd(f"execute if entity {sel}")
@@ -74,8 +81,8 @@ def boost_chunk_reload(c):
             return [(False, f"waiting for the ghast to load: {str(e)[:80]}")]
     return (Steps(c)
             .then(None, lambda: [speed_is(c, sel, 50, "Soul Speed 2")])
-            .then(lambda: c.forceload(False), gone)
-            .then(lambda: c.forceload(True), speed))
+            .then(lambda: c.run(f"forceload remove {area}"), gone)
+            .then(lambda: c.run(f"forceload add {area}"), speed))
 
 
 @scenario("boost-dimension-change", "boost", 60, "a ghast taken to the Nether and back keeps its boost (a ride through a portal)")
