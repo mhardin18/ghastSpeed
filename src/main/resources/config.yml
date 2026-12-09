@@ -1,0 +1,21 @@
+# GhastSpeed settings. Change one in game with /gs config <setting> <value>, or edit this
+# file and run /gs reload. New settings are added here, with their explanations, when the
+# plugin is updated; your values stay as they are.
+
+# The enchantment that makes a harness speed up the happy ghast wearing it, as its key
+# (minecraft:soul_speed, or soul_speed for short). Any enchantment works, including one from
+# a datapack. Harnesses that already have an enchantment this was set to before keep working.
+enchantment: minecraft:soul_speed
+
+# How much faster a happy ghast flies, in percent, for each level of the enchantment: the
+# first number is level I, the second level II, and so on. List as many levels as the
+# enchantment has. A level higher than the list uses the last number. 100 means twice as fast.
+speed-boost-percent: [25, 50, 75]
+
+# Let players put the enchantment on a harness in an anvil, with an enchanted book (or by
+# combining two harnesses). Costs experience like any other anvil job. Players also need
+# the ghastspeed.enchant permission, which everyone has unless you take it away.
+anvil-enchanting: true
+
+# Log every boost given to or taken off a happy ghast.
+debug: false
