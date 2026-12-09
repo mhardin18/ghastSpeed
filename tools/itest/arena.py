@@ -97,7 +97,9 @@ class Cell:
         self.tag = "gs_itest_" + re.sub(r"[^a-z0-9_]", "_", name.lower())
         self.started = time.time()
         self.log_start = log.size()
+        self.log_end = None  # set when the scenario finishes: its log lines stop there
         self.ghasts = 0
+        self.cleanup = []  # extra commands for clear() (things a scenario did outside its spot)
 
     def run(self, command):
         out = self.r.cmd(command)
@@ -111,7 +113,13 @@ class Cell:
         return time.time() - self.started
 
     def log_lines(self):
-        return self.log.since(self.log_start)
+        lines = self.log.since(self.log_start)
+        return lines if self.log_end is None else lines[:self.log_end]
+
+    def finish(self):
+        """The scenario is over: later log lines (other scenarios') aren't its own."""
+        if self.log_end is None:
+            self.log_end = len(self.log.since(self.log_start))
 
     def plugin_lines(self):
         return [l for l in self.log_lines() if "GhastSpeed" in l]
@@ -120,16 +128,22 @@ class Cell:
         self.r.cmd(f"forceload {'add' if on else 'remove'} {self.x} {self.z} {self.x + 16} {self.z + 16}")
 
     def clear(self):
+        for command in self.cleanup:
+            self.r.cmd(command)
         self.r.cmd(f"kill @e[tag={self.tag}]")
 
     # ---- ghasts
+    def ghast_spot(self, n):
+        """Where ghast number n (0, 1, ...) of this scenario is summoned."""
+        return self.x + 4 + n * 6, Y, self.z + 4
+
     def ghast(self, harness=None):
         """Summon a happy ghast (NoAI, kept active) and return its selector. harness: an item for
         its body slot, e.g. harness(soul_speed=3)."""
         n = self.ghasts
         self.ghasts += 1
         tag = f"{self.tag}_{n}"
-        x, z = self.x + 4 + n * 6, self.z + 4
+        x, _, z = self.ghast_spot(n)
         self.run(f"summon minecraft:happy_ghast {x} {Y} {z} "
                  f"{{NoAI:1b,PersistenceRequired:1b,Tags:[\"{self.tag}\",\"{tag}\"],active_effects:[{LUCK}]}}")
         sel = f"@e[type=minecraft:happy_ghast,tag={tag},limit=1]"

@@ -11,6 +11,8 @@ anything that changes how tests are run, chosen or reported (`run.py`, `run-test
 - Each scenario gets its own spot in the sky at x=-1500, y=200. Spots are 48 blocks apart
   along z. This is away from CopperGolemClerk's test area at x=-500, so the two projects'
   tests don't touch each other's blocks or mobs.
+  - `boost-chunk-reload` uses its own spot 512 blocks west, because a force-loaded chunk
+    keeps its neighbours up to 2 chunks away loaded.
 - Chunks are force-loaded, so no player needs to be nearby.
 - The runner summons happy ghasts with `NoAI` (they stay put; the plugin doesn't need their
   AI) and an endless hidden Luck effect. Paper keeps a mob with an effect fully active, as
@@ -96,8 +98,9 @@ Every run saves its results in `~/claude/itest-results/ghastspeed/<date>-<time>-
   - `paper`: the Paper version from the server log.
   - `totals`: a count per status (PASS, FAIL, SKIP, NOT RUN).
   - `scenarios`: each with `name`, `suite`, `status`, `seconds`, `description` and
-    `checks` (`ok` and `text`). A failed scenario also has `log`: the plugin's last log
-    lines from while it ran.
+    `checks` (`ok` and `text`). A failed scenario also has `log`: the plugin's log lines
+    from while it ran, stopping when the scenario finished (not lines from scenarios that
+    ran after it).
 
 `~/claude/itest-results/ghastspeed/latest` points at the newest run's folder, so
 `~/claude/itest-results/ghastspeed/latest/summary.json` is the file to read first.
@@ -106,7 +109,7 @@ Every run saves its results in `~/claude/itest-results/ghastspeed/<date>-<time>-
 
 | Suite | Scenarios | What it covers |
 | --- | --- | --- |
-| `boost` | 6 | The speed a harness gives: Soul Speed I to III, nothing without the enchantment, a level past the list, putting the harness on and off, that the boost is never saved with the ghast, and that a ghast whose chunk unloads and loads again gets its boost back |
+| `boost` | 7 | The speed a harness gives: Soul Speed I to III, nothing without the enchantment, a level past the list, putting the harness on and off, that the boost is never saved with the ghast, that a ghast whose chunk unloads and loads again gets its boost back, and that a ghast taken to the Nether and back (a portal ride) keeps its boost |
 | `config` | 9 | `/gs config` and config.yml: changing the boost list, more levels than three, changing the enchantment, refusing bad values, editing the file and `/gs reload`, a YAML mistake, `default`, the `debug` log lines, and `anvil-enchanting` |
 | `commands` | 5 | `/gs help`, `/gs info` from the console, `/gs config` listing and explaining settings, the `/ghastspeed` alias, and `/gs version` naming the installed version |
 
@@ -155,6 +158,11 @@ Helpers in `arena.py`:
 
 - `c.ghast(harness=None)`: summon a happy ghast and return a selector for it. Pass a
   harness item to equip it.
+- `c.ghast_spot(n)`: the x, y, z where the scenario's ghast number `n` (0, 1, ...) is
+  summoned. Use it to find a ghast's chunk for `forceload`.
+- `c.cleanup`: a list of extra commands that run when the scenario's spot is cleared. Add
+  to it for anything the scenario did outside its spot, such as a force-load in the Nether
+  (`c.cleanup.append("execute in minecraft:the_nether run forceload remove ...")`).
 - `c.equip(sel, item)` and `c.unequip(sel)`: change the ghast's body slot.
 - `c.speed(sel)`: the flying speed now, with every modifier. `c.base(sel)` is the base value.
 - `c.run(command)`: run an RCON command and raise if the reply looks like a failure.

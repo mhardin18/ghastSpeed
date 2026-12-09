@@ -1,5 +1,5 @@
 """boost: a harness's enchantment speeds up the happy ghast wearing it."""
-from arena import BASE_SPEED, Steps, harness, scenario, speed_is
+from arena import BASE_SPEED, Y, Steps, harness, scenario, speed_is
 
 
 @scenario("boost-levels", "boost", 30, "Soul Speed I, II and III harnesses give +25%, +50% and +75%")
@@ -52,13 +52,27 @@ def boost_not_saved(c):
     return check
 
 
-@scenario("boost-chunk-reload", "boost", 120, "a ghast unloaded and loaded again gets its boost back")
+@scenario("boost-chunk-reload", "boost", 90, "a ghast unloaded and loaded again gets its boost back")
 def boost_chunk_reload(c):
+    # A force-loaded chunk keeps the chunks up to 2 away loaded too, and the spots are only 3
+    # chunks apart, so this ghast goes to a spot of its own, 512 blocks from every other one.
+    fx, fz = c.x - 512, c.z
+    area = f"{fx} {fz} {fx + 15} {fz + 15}"
+    c.run(f"forceload add {area}")
     sel = c.ghast(harness(soul_speed=2))
+    x, z = fx + 8, fz + 8
+    c.run(f"tp {sel} {x} {Y} {z}")
+    c.cleanup += [f"kill @e[tag={c.tag}]", f"forceload remove {area}"]
 
     def gone():
         out = c.r.cmd(f"execute if entity {sel}")
-        return [("failed" in out.lower(), "the ghast's chunk unloaded" + ("" if "failed" in out.lower() else f" (not yet: {out[:60]})"))]
+        if "failed" in out.lower():
+            return [(True, "the ghast's chunk unloaded")]
+        # Still loaded: say why, so a failure can be diagnosed from the results alone.
+        query = c.r.cmd(f"forceload query {x} {z}")
+        listed = c.r.cmd("forceload query")
+        return [(False, f"the ghast's chunk unloaded (not yet, {c.elapsed():.0f}s in: {out[:40]}; "
+                        f"its chunk: {query[:120]}; force-loaded in this world: {listed[:200]})")]
 
     def speed():
         try:
@@ -67,5 +81,31 @@ def boost_chunk_reload(c):
             return [(False, f"waiting for the ghast to load: {str(e)[:80]}")]
     return (Steps(c)
             .then(None, lambda: [speed_is(c, sel, 50, "Soul Speed 2")])
-            .then(lambda: c.forceload(False), gone)
-            .then(lambda: c.forceload(True), speed))
+            .then(lambda: c.run(f"forceload remove {area}"), gone)
+            .then(lambda: c.run(f"forceload add {area}"), speed))
+
+
+@scenario("boost-dimension-change", "boost", 60, "a ghast taken to the Nether and back keeps its boost (a ride through a portal)")
+def boost_dimension_change(c):
+    sel = c.ghast(harness(soul_speed=3))
+    x, y, z = c.ghast_spot(0)
+    nx, nz = c.x // 8, c.z // 8  # the matching Nether spot, high above the roof
+    nether = "execute in minecraft:the_nether run"
+    c.run(f"{nether} forceload add {nx} {nz}")
+    c.cleanup.append(f"{nether} forceload remove {nx} {nz}")
+
+    def where(dimension):
+        out = c.r.cmd(f"execute as {sel} at @s if dimension {dimension}")
+        return "passed" in out.lower()
+
+    def after(dimension, what):
+        def check():
+            if not where(dimension):
+                return [(False, f"waiting for the ghast to arrive in {dimension}")]
+            return [speed_is(c, sel, 75, what)]
+        return check
+    return (Steps(c)
+            .then(None, lambda: [speed_is(c, sel, 75, "Soul Speed 3")])
+            .then(lambda: c.run(f"{nether} tp {sel} {nx} 140 {nz}"), after("minecraft:the_nether", "in the Nether"))
+            .then(lambda: c.run(f"execute in minecraft:overworld run tp {sel} {x} {y} {z}"),
+                  after("minecraft:overworld", "back in the Overworld")))
