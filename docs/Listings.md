@@ -55,10 +55,10 @@ Paste docs/FullDescription.md on both sites. Lines to check for 1.0.0:
 
 ## Icon and gallery
 
-None exists yet. To do:
+The icon is a happy ghast wearing a harness with its goggles down, inside a round gauge face with a metal rim. The dial runs from blue through yellow (at level I) to red (at III), with a white slider at III.
 
-- Modrinth icon and Hangar avatar: a square PNG, at least 256x256 (512x512 is safe), readable when small.
-- Idea: a happy ghast in profile wearing a harness, with a speed mark (two or three lines trailing behind it) in Soul Speed's blue.
+- Modrinth icon and Hangar avatar: upload `docs/ghastspeed-icon-512.png`.
+- To change the icon, edit `tools/icon/make_icon.py` and run `python3 -I tools/icon/make_icon.py`. It rewrites `docs/ghastspeed-icon.svg` and the three PNGs (512, 128 and 64 px).
 - Gallery (optional): a screenshot of a ghast with a harness in flight, and one of `/gs info`. Modrinth takes a title and description for each image.
 
 ## First version upload
@@ -106,5 +106,6 @@ Needs Paper 26.1.2 or newer and Java 25. Server side only.
 - Create the GitHub release for that tag, attach the jar and paste the changelog text.
 - Create the Hangar project and upload version 1.0.0.
 - Create the Modrinth project and upload version 1.0.0. New Modrinth projects go through a review before they are public.
+- Upload docs/ghastspeed-icon-512.png as the Modrinth icon and Hangar avatar.
 - Add the Hangar and Modrinth links to README.md (and optionally FullDescription.md).
 - Open the bStats page once to confirm it shows GhastSpeed.
