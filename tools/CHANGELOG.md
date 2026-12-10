@@ -13,6 +13,7 @@ Versions are the plugin release each change came out with.
 - `config`: a new suite for settings, each run on its own with config.yml put back afterwards. `/gs config speed-boost-percent` changes ghasts already flying; a list with five levels gives Soul Speed V the fifth number; a new enchantment keeps anvil-enchanted harnesses working, stops others and counts the new one; a bad list, an unknown enchantment and a misspelt setting are refused and leave the file alone; config.yml edited by hand applies on `/gs reload`; a YAML mistake is reported and the settings in use stay; `default` puts the shipped value back; `debug` logs each boost only when on; `anvil-enchanting false` is accepted.
 - `commands`: a new suite for `/gs help`, `/gs info` from the console (names the enchantment and the boost per level), `/gs config` (lists every setting and explains one), the `/ghastspeed` alias and `/gs version` (names the installed version).
 - `smoke`: a quick set of five scenarios (`boost-levels`, `boost-none`, `boost-harness-on-off`, `config-levels-change`, `info-console`).
+- `tools/icon/make_icon.py`: draws the plugin icon (docs/ghastspeed-icon.svg and 512, 128 and 64 px PNGs).
 
 ### Fixed
 - `boost-chunk-reload`: runs its ghast at its own spot, 512 blocks west of the other scenarios' spots, and force-loads and unloads only that spot. A force-loaded chunk also keeps the chunks up to 2 away loaded, and the spots are only 3 chunks apart, so the ghast's chunk never unloaded while other spots were force-loaded. The wait for the chunk to unload is now 90 s (was 180 s).
