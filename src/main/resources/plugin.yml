@@ -1,0 +1,15 @@
+name: GhastSpeed
+version: '${version}'
+main: com.exigentsol.ghastspeed.GhastSpeed
+api-version: '26.1'
+description: An enchanted harness (Soul Speed by default) makes the happy ghast wearing it fly faster.
+permissions:
+  ghastspeed.enchant:
+    description: Put the speed enchantment on a harness in an anvil.
+    default: true
+  ghastspeed.info:
+    description: /gs info - the boost of the happy ghast you ride or look at, or of the harness in your hand.
+    default: true
+  ghastspeed.admin:
+    description: /gs config, /gs reload and /gs version, and being told about new releases on join.
+    default: op
