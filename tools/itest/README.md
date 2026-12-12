@@ -88,7 +88,7 @@ Every run saves its results in `~/claude/itest-results/ghastspeed/<date>-<time>-
 (set `ITEST_RESULTS` to change the folder). This is separate from CopperGolemClerk's
 `~/claude/itest-results/latest`. The folder holds:
 
-- `output.txt`: everything `run.py` printed, as it printed it.
+- `output.txt`: everything `run.py` printed, as it printed it. Each line starts with the date and time, for example `[2026-12-12 01:23:45]`; `results.unstamp(line)` removes it.
 - `summary.json`: the run in one file.
   - `status`: `running` while it goes on, then `finished`, or `interrupted` if it was
     stopped part way.
