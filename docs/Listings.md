@@ -99,7 +99,7 @@ Needs Paper 26.1.2 or newer and Java 25. Server side only.
 
 ## Release day checklist
 
-- Test on the survival server for a few days, then set `version = "1.0.0"` in build.gradle.kts and move the CHANGELOG heading from 0.1.0 (in progress) to 1.0.0 with the date.
+- Tested on the survival server for a few days (done 2026-12-11); version 1.0.0 set and the CHANGELOG dated on release/1.0.0.
 - Run `./gradlew build` and check build/libs/GhastSpeed-1.0.0.jar.
 - Merge to main, then tag `v1.0.0-paper26.1` (the update check reads this tag format).
 - Make the GitHub repo public before the release, so the update check and the source links work.

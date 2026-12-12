@@ -5,7 +5,7 @@ aren't part of the plugin jar. Plugin changes are in the main [CHANGELOG](../CHA
 
 Versions are the plugin release each change came out with.
 
-## 0.1.0 (in progress)
+## 1.0.0 (2026-12-11)
 
 ### New
 - `itest`: in-game tests for GhastSpeed, ported from CopperGolemClerk's. A small RCON client (`rcon.py`), a results recorder (`results.py`, saving each run to `~/claude/itest-results/ghastspeed/` with a `latest` link) and `run-tests.sh`, which builds, deploys, starts or restarts pluginDev, runs the tests and stops it again if it was stopped. Scenarios run on happy ghasts in force-loaded chunks at x=-1500, y=200, away from CopperGolemClerk's test area. Usage is in `tools/itest/README.md`.

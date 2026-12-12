@@ -2,7 +2,7 @@
 
 All versions are for **Paper 26.1.2 or newer** (Java 25).
 
-## 0.1.0 (in progress)
+## 1.0.0 (2026-12-11)
 
 ### New
 
