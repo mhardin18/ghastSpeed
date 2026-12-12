@@ -5,6 +5,11 @@ aren't part of the plugin jar. Plugin changes are in the main [CHANGELOG](../CHA
 
 Versions are the plugin release each change came out with.
 
+## 1.0.1 (in progress)
+
+### Changed
+- `itest`: every line a run prints, in the terminal and in `output.txt`, starts with the date and time, for example `[2026-12-12 01:23:45] PASS boost-levels`. This includes the PASS and FAIL lines, progress and the summary. Blank lines stay blank. `run-tests.sh`'s own lines show the date too, not only the time. Code that reads `run.py`'s output by how a line starts should first remove the stamp with `results.unstamp(line)`.
+
 ## 1.0.0 (2026-12-11)
 
 ### New
