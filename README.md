@@ -4,6 +4,10 @@ A Paper plugin. An enchantment on a happy ghast's harness makes the ghast fly fa
 
 ## Installation
 
+Download `GhastSpeed-<version>.jar` from [Hangar](https://hangar.papermc.io/mhardin18/ghastSpeed),
+[Modrinth](https://modrinth.com/plugin/ghastspeed) or the
+[latest GitHub release](https://github.com/mhardin18/ghastSpeed/releases/latest).
+GitHub release tags name the oldest Paper version they're for (for example `v1.0.0-paper26.1`).
 Put the jar in the server's `plugins/` folder and restart.
 
 ## How it works
