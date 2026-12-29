@@ -148,7 +148,7 @@ final class HarnessAnvil implements Listener {
     }
 
     /** Apply the name typed in the anvil, as vanilla would. True if the name changed. */
-    private static boolean rename(ItemMeta meta, ItemStack original, String text) {
+    static boolean rename(ItemMeta meta, ItemStack original, String text) {
         if (text == null) {
             return false;
         }

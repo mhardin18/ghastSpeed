@@ -11,7 +11,7 @@ Any error or exception in the server log while a scenario runs fails it.
     python3 -I tools/itest/run.py --list          # also with smoke / names: what would run
     python3 -I tools/itest/run.py --keep          # leave the ghasts in place to inspect
 
-Suites: boost, config, commands.
+Suites: boost, armor, config, commands.
 """
 import os
 import signal
@@ -21,6 +21,7 @@ import time
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import arena  # noqa: E402
 import results as saved  # noqa: E402
+import suite_armor  # noqa: E402,F401
 import suite_boost  # noqa: E402,F401
 import suite_commands  # noqa: E402,F401
 import suite_config  # noqa: E402,F401
@@ -29,7 +30,7 @@ from rcon import from_properties  # noqa: E402
 POLL = 2
 FLAGS = ("--list", "--keep")
 # One or two scenarios per feature, all quick.
-SMOKE = ["boost-levels", "boost-none", "boost-harness-on-off", "config-levels-change", "info-console"]
+SMOKE = ["boost-levels", "boost-none", "boost-harness-on-off", "armor-values", "config-levels-change", "info-console"]
 
 
 def select(argv):

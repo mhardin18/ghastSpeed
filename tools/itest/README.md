@@ -111,6 +111,7 @@ Every run saves its results in `~/claude/itest-results/ghastspeed/<date>-<time>-
 | --- | --- | --- |
 | `boost` | 7 | The speed a harness gives: Soul Speed I to III, nothing without the enchantment, a level past the list, putting the harness on and off, that the boost is never saved with the ghast, that a ghast whose chunk unloads and loads again gets its boost back, and that a ghast taken to the Nether and back (a portal ride) keeps its boost |
 | `config` | 9 | `/gs config` and config.yml: changing the boost list, more levels than three, changing the enchantment, refusing bad values, editing the file and `/gs reload`, a YAML mistake, `default`, the `debug` log lines, and `anvil-enchanting` |
+| `armor` | 5 | Armor from plating: 11 with Soul Speed 3 also working, 0 when the harness is taken off, 5 with iron; an arrow doing less damage with diamond plating; a crafter dyeing a plated Soul Speed harness red and keeping both; a hit wearing the plating by a quarter of its damage and a fall not; worn-out plating breaking off while the harness and Soul Speed stay |
 | `commands` | 5 | `/gs help`, `/gs info` from the console, `/gs config` listing and explaining settings, the `/ghastspeed` alias, and `/gs version` naming the installed version |
 
 Run `python3 -I tools/itest/run.py --list` for every scenario with its timeout and what it
@@ -135,7 +136,7 @@ that scenario. Two lists excuse lines:
 ## Adding a scenario
 
 Put it in the suite file that fits (`suite_boost.py`, `suite_config.py`,
-`suite_commands.py`). A new suite is a new `suite_<name>.py` that `run.py` imports (add it to
+`suite_commands.py`, `suite_armor.py`). A new suite is a new `suite_<name>.py` that `run.py` imports (add it to
 the imports and the "Suites" line at the top of `run.py`, and to the table above).
 
 A scenario is a function decorated with `@scenario`. It gets a `Cell` (its own spot), sets
@@ -164,6 +165,7 @@ Helpers in `arena.py`:
   to it for anything the scenario did outside its spot, such as a force-load in the Nether
   (`c.cleanup.append("execute in minecraft:the_nether run forceload remove ...")`).
 - `c.equip(sel, item)` and `c.unequip(sel)`: change the ghast's body slot.
+- `c.armor(sel)`: the ghast's armor attribute now.
 - `c.speed(sel)`: the flying speed now, with every modifier. `c.base(sel)` is the base value.
 - `c.run(command)`: run an RCON command and raise if the reply looks like a failure.
   `c.r.cmd(command)` runs it and returns the reply as it is.
@@ -171,6 +173,7 @@ Helpers in `arena.py`:
   for example `harness(soul_speed=3)` or `harness(color="red", swift_sneak=1)`.
   `remembered="minecraft:soul_speed"` adds the mark the plugin's anvil leaves on a harness,
   as if the anvil had enchanted it.
+- `harness(..., armor=None, durability=None, worn=0)`: `armor=11` adds that many armor points to the harness, `durability=528` makes the plating wear, and `worn` is the damage it already has.
 - `speed_is(c, sel, percent, what)`: a check that the ghast flies at the base speed plus
   that boost in percent.
 - `Steps(c)`: for a scenario that acts in stages. `.then(action, check)` runs the action,
@@ -199,6 +202,23 @@ Anvil, with a player who has `ghastspeed.enchant`:
 - With `ghastspeed.enchant` taken away from the player, the anvil gives no result.
 - After `/gs config enchantment swift_sneak`, a harness enchanted with Soul Speed in the
   anvil still boosts a ghast, and a Swift Sneak harness from the anvil does too.
+
+Plating, with a player (use survival mode for the cost):
+
+- Each horse armor gives its value. Equip the harness and run
+  `/attribute @e[type=minecraft:happy_ghast,limit=1,sort=nearest] minecraft:armor get`.
+- The tooltip shows "When equipped: +N Armor".
+- Taking the result uses one horse armor and 5 levels.
+- A name typed in the anvil is applied.
+- Soul Speed first then armor, and armor first then Soul Speed, keep both.
+- Iron then diamond gives 11, not 16.
+- Dyeing in a crafting table keeps the armor and Soul Speed.
+- Ordinary anvil jobs (repair, rename, a book on a tool) work as before.
+- The armor survives a server restart and a chunk unload.
+- The durability bar appears after hits.
+- Plating a worn harness again with the same horse armor makes it unworn.
+- A Soul Speed book on a worn harness keeps its wear.
+- Two worn harnesses in a crafting grid give no result.
 
 Riding:
 
