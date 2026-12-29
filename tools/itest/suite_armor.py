@@ -57,3 +57,35 @@ def armor_dye(c):
                 for word in ("red_harness", "soul_speed", "harness_armor", "11.0d")]
     return (Steps(c)
             .then(lambda: c.run(f"setblock {x + 1} {y} {z} minecraft:redstone_block"), dyed))
+
+
+def worn_is(c, sel, want, what):
+    out = c.r.cmd(f'data get entity {sel} equipment.body.components."minecraft:damage"')
+    got = 0 if "Found no elements" in out else _number(out)
+    return got == want, f"{what}: wear {got:g} (want {want})"
+
+
+@scenario("armor-wear", "armor", 40, "a hit wears the plating by a quarter of its damage; a fall doesn't")
+def armor_wear(c):
+    hit, fell = (c.ghast(harness(armor=11, durability=528)) for _ in range(2))
+
+    def act():
+        c.run(f"damage {hit} 8 minecraft:arrow")
+        c.run(f"damage {fell} 8 minecraft:fall")
+    return (Steps(c)
+            .then(None, lambda: [armor_is(c, hit, 11, "plated"), armor_is(c, fell, 11, "plated")])
+            .then(act, lambda: [worn_is(c, hit, 2, "8 arrow damage"), worn_is(c, fell, 0, "8 fall damage"),
+                                armor_is(c, hit, 11, "still full armor")]))
+
+
+@scenario("armor-breaks", "armor", 40, "worn-out plating breaks off; the harness and its Soul Speed stay")
+def armor_breaks(c):
+    sel = c.ghast(harness(armor=5, durability=240, worn=239, soul_speed=3))
+
+    def check():
+        out = c.r.cmd(f"data get entity {sel} equipment.body")
+        return [armor_is(c, sel, 0, "after the last hit"), speed_is(c, sel, 75, "Soul Speed 3 stays"),
+                ("white_harness" in out and "max_damage" not in out, f"a harness without wear is left ({out[-200:]})")]
+    return (Steps(c)
+            .then(None, lambda: [armor_is(c, sel, 5, "almost worn out")])
+            .then(lambda: c.run(f"damage {sel} 4 minecraft:arrow"), check))

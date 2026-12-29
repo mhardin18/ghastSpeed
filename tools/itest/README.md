@@ -111,7 +111,7 @@ Every run saves its results in `~/claude/itest-results/ghastspeed/<date>-<time>-
 | --- | --- | --- |
 | `boost` | 7 | The speed a harness gives: Soul Speed I to III, nothing without the enchantment, a level past the list, putting the harness on and off, that the boost is never saved with the ghast, that a ghast whose chunk unloads and loads again gets its boost back, and that a ghast taken to the Nether and back (a portal ride) keeps its boost |
 | `config` | 9 | `/gs config` and config.yml: changing the boost list, more levels than three, changing the enchantment, refusing bad values, editing the file and `/gs reload`, a YAML mistake, `default`, the `debug` log lines, and `anvil-enchanting` |
-| `armor` | 3 | Armor from plating: 11 with Soul Speed 3 also working, 0 when the harness is taken off, 5 with iron; an arrow doing less damage with diamond plating; a crafter dyeing a plated Soul Speed harness red and keeping both |
+| `armor` | 5 | Armor from plating: 11 with Soul Speed 3 also working, 0 when the harness is taken off, 5 with iron; an arrow doing less damage with diamond plating; a crafter dyeing a plated Soul Speed harness red and keeping both; a hit wearing the plating by a quarter of its damage and a fall not; worn-out plating breaking off while the harness and Soul Speed stay |
 | `commands` | 5 | `/gs help`, `/gs info` from the console, `/gs config` listing and explaining settings, the `/ghastspeed` alias, and `/gs version` naming the installed version |
 
 Run `python3 -I tools/itest/run.py --list` for every scenario with its timeout and what it
@@ -173,7 +173,7 @@ Helpers in `arena.py`:
   for example `harness(soul_speed=3)` or `harness(color="red", swift_sneak=1)`.
   `remembered="minecraft:soul_speed"` adds the mark the plugin's anvil leaves on a harness,
   as if the anvil had enchanted it.
-- `harness(..., armor=None)`: also takes `armor=11` to add that many armor points to the harness.
+- `harness(..., armor=None, durability=None, worn=0)`: `armor=11` adds that many armor points to the harness, `durability=528` makes the plating wear, and `worn` is the damage it already has.
 - `speed_is(c, sel, percent, what)`: a check that the ghast flies at the base speed plus
   that boost in percent.
 - `Steps(c)`: for a scenario that acts in stages. `.then(action, check)` runs the action,
@@ -214,7 +214,11 @@ Plating, with a player (use survival mode for the cost):
 - Iron then diamond gives 11, not 16.
 - Dyeing in a crafting table keeps the armor and Soul Speed.
 - Ordinary anvil jobs (repair, rename, a book on a tool) work as before.
-- The armor survives a server restart.
+- The armor survives a server restart and a chunk unload.
+- The durability bar appears after hits.
+- Plating a worn harness again with the same horse armor makes it unworn.
+- A Soul Speed book on a worn harness keeps its wear.
+- Two worn harnesses in a crafting grid give no result.
 
 Riding:
 

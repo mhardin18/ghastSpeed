@@ -24,6 +24,14 @@ anvil-enchanting: true
 # keep their value; a change affects new platings only.
 armor-points: [leather:3, copper:4, iron:5, gold:7, diamond:11, netherite:19]
 
+# How much damage a plating takes before it breaks off, for each horse armor (vanilla's
+# body-armor formula; vanilla horse armor itself never wears). Each hit that armor protects
+# from wears it by a quarter of the damage, at least 1. Entries are kind:number with no space
+# after the colon, whole numbers from 0 to 100000. 0 means that plating never wears. A kind not
+# listed uses the default. A bad entry logs a warning and the defaults are used for all.
+# Affects new platings only.
+armor-durability: [leather:80, copper:176, iron:240, gold:112, diamond:528, netherite:592]
+
 # Experience levels it costs to plate a harness with horse armor in an anvil. A whole number
 # from 1 to 39 (at 40 the client shows "Too Expensive!"). A new name typed in the anvil is
 # applied at no extra cost.

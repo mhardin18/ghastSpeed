@@ -1,6 +1,7 @@
 package com.exigentsol.ghastspeed;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -27,6 +28,7 @@ import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.inventory.EquipmentSlotGroup;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.ShapelessRecipe;
+import org.bukkit.inventory.meta.Damageable;
 import org.bukkit.inventory.meta.EnchantmentStorageMeta;
 import org.bukkit.inventory.meta.Repairable;
 import org.bukkit.inventory.view.AnvilView;
@@ -249,7 +251,10 @@ class HarnessPaperTest {
         });
         ItemStack result = anvil(harness, new ItemStack(Material.DIAMOND_HORSE_ARMOR), "Zoomer").event.getResult();
         assertEquals(11, HarnessArmor.armorOf(result));
-        result.editMeta(meta -> meta.removeAttributeModifier(Attribute.ARMOR));
+        result.editMeta(Damageable.class, meta -> {
+            meta.removeAttributeModifier(Attribute.ARMOR);
+            meta.setMaxDamage(null);
+        });
         assertEquals(harness, result, "nothing but the armor changed");
     }
 
@@ -269,6 +274,43 @@ class HarnessPaperTest {
         assertNull(plate(new ItemStack(Material.SADDLE), Material.IRON_HORSE_ARMOR));
         assertNull(plate(new ItemStack(Material.WHITE_HARNESS), Material.IRON_INGOT));
         assertNull(plate(new ItemStack(Material.IRON_HORSE_ARMOR), Material.WHITE_HARNESS));
+    }
+
+    private static Damageable wearOf(ItemStack harness) {
+        return (Damageable) harness.getItemMeta();
+    }
+
+    @Test
+    void platingWearsAndBreaksOffLeavingTheHarness() {
+        assertEquals(1, HarnessArmor.wear(1));
+        assertEquals(1, HarnessArmor.wear(7.9));
+        assertEquals(5, HarnessArmor.wear(20));
+        ItemStack fast = harness(Enchantment.SOUL_SPEED, 3);
+        ItemStack iron = plate(fast, Material.IRON_HORSE_ARMOR);
+        assertEquals(240, wearOf(iron).getMaxDamage());
+        // On the meta: MockBukkit's items can't hold damage on a material that has no durability of its own.
+        Damageable meta = wearOf(iron);
+        assertFalse(HarnessArmor.addWear(meta, 200));
+        assertFalse(HarnessArmor.addWear(meta, 39));
+        assertEquals(239, meta.getDamage());
+        assertTrue(meta.hasAttributeModifiers(), "full armor until it breaks");
+        assertTrue(HarnessArmor.addWear(meta, 1));
+        iron.setItemMeta(meta);
+        assertEquals(fast, iron, "the plating is gone, the enchanted harness is as it was");
+        assertEquals(528, wearOf(plate(plate(fast, Material.IRON_HORSE_ARMOR), Material.DIAMOND_HORSE_ARMOR)).getMaxDamage());
+    }
+
+    @Test
+    void armorDurabilitySetting() throws Exception {
+        writeConfig("armor-durability: [iron:50, gold:0]\n");
+        assertEquals(List.of(), plugin.settings().warnings());
+        assertEquals(50, wearOf(plate(new ItemStack(Material.WHITE_HARNESS), Material.IRON_HORSE_ARMOR)).getMaxDamage());
+        ItemStack gold = plate(new ItemStack(Material.WHITE_HARNESS), Material.GOLDEN_HORSE_ARMOR);
+        assertEquals(7, HarnessArmor.armorOf(gold));
+        assertFalse(wearOf(gold).hasMaxDamage(), "0 never wears");
+        writeConfig("armor-durability: [iron:1.5]\n");
+        assertEquals(1, plugin.settings().warnings().size());
+        assertEquals(240, plugin.settings().armorDurability().get(Material.IRON_HORSE_ARMOR));
     }
 
     @Test
