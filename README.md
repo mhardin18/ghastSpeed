@@ -1,6 +1,6 @@
 # GhastSpeed
 
-A Paper plugin. An enchantment on a happy ghast's harness makes the ghast fly faster, whether or not anyone is riding it. The enchantment is Soul Speed by default.
+A Paper plugin. An enchantment on a happy ghast's harness makes the ghast fly faster, whether or not anyone is riding it. A harness can also be plated with horse armor in an anvil to give the ghast armor. The enchantment is Soul Speed by default.
 
 ## Installation
 
@@ -16,6 +16,13 @@ Put the jar in the server's `plugins/` folder and restart.
 - The boost is a temporary modifier on the ghast's flying speed. It is not saved with the ghast, so removing the plugin leaves every ghast at normal speed. `/gs reload` recalculates the ghasts that are loaded.
 - Players can put the enchantment on a harness in an anvil, with an enchanted book or by combining two harnesses. Vanilla doesn't allow this, so the plugin fills in the anvil result. It follows vanilla's rules: two equal levels make the next level up, to the enchantment's maximum, and the experience cost is like vanilla's, including the prior-work penalty and renaming.
 - A harness enchanted through the anvil remembers that enchantment. If the owner later changes `enchantment`, that harness keeps working. A harness that got the old enchantment some other way stops counting.
+- In an anvil, a harness (any of the 16 colors) in the first slot and horse armor in the second give an armored harness. A happy ghast wearing it has that many armor points, so it takes less damage. The game does the damage reduction. It works together with the speed enchantment, in either order.
+- The default points are vanilla's for each horse armor: leather 3, copper 4, iron 5, gold 7, diamond 11, netherite 19. Only armor points are added, not the toughness (diamond, netherite) or knockback resistance (netherite) those horse armors also have.
+- The harness keeps its color, name, lore, enchantments and other data. New plating replaces the old and never adds up. Plating with the same value the harness already has gives no result. It uses one horse armor and costs a flat number of levels (`armor-cost`). A new name typed in the anvil is applied at no extra cost. The prior-work penalty is neither charged nor raised.
+- The vanilla tooltip shows it: "When equipped: +11 Armor". No permission is needed, and it doesn't depend on `anvil-enchanting`.
+- Armor doesn't reduce fall, drowning or wither-effect damage. The ghast shows no visible armor.
+- The armor is an ordinary attribute modifier saved on the item, so it keeps working if the plugin is removed.
+- Dyeing a harness in a crafting table or crafter keeps its armor, enchantments, name and other data. Vanilla's dye recipes make a new plain harness, so dyeing used to wipe Soul Speed.
 
 ## Commands
 
@@ -44,6 +51,8 @@ Settings are in `plugins/GhastSpeed/config.yml`. When the plugin is updated, new
 - `enchantment` (default `minecraft:soul_speed`): the enchantment that gives the boost, as its key. `soul_speed` works too. Any enchantment works, including one from a datapack.
 - `speed-boost-percent` (default `[25, 50, 75]`): the boost for each level, in percent. The first number is level I, the second level II, and so on. List as many levels as the enchantment has. A level above the list uses the last number. 100 means twice as fast. Each number must be from 0 to 10000.
 - `anvil-enchanting` (default `true`): let players put the enchantment on a harness in an anvil. They also need `ghastspeed.enchant`.
+- `armor-points` (default `[leather:3, copper:4, iron:5, gold:7, diamond:11, netherite:19]`): the armor points each horse armor gives a harness. Entries are `kind:points` with no space after the colon, from 0 to 30 (decimals are allowed). 0 means that horse armor can't be used. A kind not listed uses vanilla's value. If an entry is bad, a warning is logged and vanilla's values are used for all. Harnesses already plated keep their value.
+- `armor-cost` (default `5`): the experience levels plating costs, a whole number from 1 to 39.
 - `update-check` (default `true`): look for a newer GhastSpeed release on GitHub (see Update check).
 - `debug` (default `false`): log every boost given to or taken off a happy ghast.
 

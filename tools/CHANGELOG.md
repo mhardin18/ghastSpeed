@@ -5,6 +5,12 @@ aren't part of the plugin jar. Plugin changes are in the main [CHANGELOG](../CHA
 
 Versions are the plugin release each change came out with.
 
+## 1.1.0 (in progress)
+
+### New
+- `itest`: an `armor` suite with 3 scenarios. `armor-values`: armor 11 with Soul Speed 3 also working, 0 when the harness is taken off, 5 with iron. `armor-damage`: an arrow's damage is lower with diamond plating. `armor-dye-keeps-data`: a crafter dyes a plated Soul Speed harness red and it keeps both. `armor-values` is also in `smoke`.
+- `arena.py`: `harness(armor=11)` and `c.armor(sel)`.
+
 ## 1.0.1 (in progress)
 
 ### Changed

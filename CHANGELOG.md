@@ -2,6 +2,20 @@
 
 All versions are for **Paper 26.1.2 or newer** (Java 25).
 
+## 1.1.0 (in progress)
+
+### New
+
+- Armored harness: in an anvil, a harness (any of the 16 colors) in the first slot and horse armor in the second give an armored harness. A happy ghast wearing it has that many armor points and takes less damage. It works together with the speed enchantment, in either order.
+- `armor-points`: the points each horse armor gives (default leather 3, copper 4, iron 5, gold 7, diamond 11, netherite 19, vanilla's values). Only armor points are added, not toughness or knockback resistance. 0 to 30; 0 means that horse armor can't be used. A bad entry logs a warning and vanilla's values are used.
+- `armor-cost`: the experience levels plating costs (default 5, from 1 to 39). A new name typed in the anvil is applied at no extra cost, and the prior-work penalty is neither charged nor raised.
+- The harness keeps its color, name, lore, enchantments and other data. New plating replaces the old, never adds up, and plating with the same value gives no result. It uses one horse armor. The vanilla tooltip shows "When equipped: +11 Armor". No permission is needed.
+- The armor is an ordinary attribute modifier on the item, so it keeps working if the plugin is removed. Armor doesn't reduce fall, drowning or wither-effect damage, and the ghast shows no visible armor.
+
+### Fixed
+
+- Dyeing a harness in a crafting table or crafter now keeps its armor, enchantments, name and other data. Vanilla's dye recipes make a new plain harness, so dyeing used to wipe Soul Speed.
+
 ## 1.0.0 (2026-12-11)
 
 ### New

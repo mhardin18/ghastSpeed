@@ -20,7 +20,7 @@ def info_console(c):
 
 @scenario("config-list", "commands", 20, "/gs config lists every setting; /gs config <setting> explains it")
 def config_list(c):
-    return lambda: [_reply_has(c, "gs config", "enchantment", "speed-boost-percent", "anvil-enchanting", "debug"),
+    return lambda: [_reply_has(c, "gs config", "enchantment", "speed-boost-percent", "anvil-enchanting", "armor-points", "armor-cost", "debug"),
                     _reply_has(c, "gs config speed-boost-percent", "level I", "(default)")]
 
 

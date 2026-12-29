@@ -52,6 +52,7 @@ public class GhastSpeed extends JavaPlugin { // not final: MockBukkit subclasses
         getServer().getPluginManager().registerEvents(boost, this);
         anvil = new HarnessAnvil(this);
         getServer().getPluginManager().registerEvents(anvil, this);
+        getServer().getPluginManager().registerEvents(new HarnessArmor(this), this);
         getServer().getPluginManager().registerEvents(updates, this);
         usageStats = UsageStats.start(this);
         registerCommand("ghastspeed", "GhastSpeed: enchanted harnesses make happy ghasts fly faster", List.of("gs"),

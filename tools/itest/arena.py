@@ -161,18 +161,26 @@ class Cell:
         """The ghast's flying speed now (with every modifier)."""
         return _number(self.run(f"attribute {sel} minecraft:flying_speed get"))
 
+    def armor(self, sel):
+        """The ghast's armor now (with every modifier)."""
+        return _number(self.run(f"attribute {sel} minecraft:armor get"))
+
     def base(self, sel):
         return _number(self.run(f"attribute {sel} minecraft:flying_speed base get"))
 
 
-def harness(color="white", remembered=None, **enchantments):
+def harness(color="white", remembered=None, armor=None, **enchantments):
     """A harness item for commands: harness(soul_speed=3), harness(remembered="minecraft:soul_speed", soul_speed=2).
-    remembered: the enchantment(s) the plugin's anvil would have recorded on it."""
+    remembered: the enchantment(s) the plugin's anvil would have recorded on it.
+    armor: armor points, as the plugin's anvil adds them with horse armor."""
     parts = []
     if enchantments:
         parts.append("minecraft:enchantments={" + ",".join(f'"minecraft:{k}":{v}' for k, v in enchantments.items()) + "}")
     if remembered:
         parts.append('minecraft:custom_data={PublicBukkitValues:{"ghastspeed:enchantments":"' + remembered + '"}}')
+    if armor:
+        parts.append('minecraft:attribute_modifiers=[{id:"ghastspeed:harness_armor",type:"minecraft:armor",'
+                     f'slot:"body",amount:{armor},operation:"add_value"}}]')
     return f"minecraft:{color}_harness" + ("[" + ",".join(parts) + "]" if parts else "")
 
 
