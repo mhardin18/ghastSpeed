@@ -55,7 +55,7 @@ def armor_dye(c):
         # One piece at a time: the reply shortens anything nested deeper to {...}.
         out = []
         for path, word in (("id", "red_harness"), ('components."minecraft:enchantments"', "soul_speed"),
-                           ('components."minecraft:attribute_modifiers"[0]', "harness_armor"),
+                           ('components."minecraft:attribute_modifiers"[0].id', "harness_armor"),
                            ('components."minecraft:attribute_modifiers"[0].amount', "11.0d")):
             got = c.r.cmd(f"data get block {x} {y + 1} {z} Items[0].{path}")
             out.append((word in got, f"the crafted harness has {word}" + ("" if word in got else f" (it said: {got[:200]})")))
