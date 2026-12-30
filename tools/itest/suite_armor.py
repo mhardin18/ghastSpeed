@@ -52,9 +52,14 @@ def armor_dye(c):
           f'{{Items:[{{Slot:0b,id:"minecraft:red_dye",count:1}},{item}]}}')
 
     def dyed():
-        out = c.r.cmd(f"data get block {x} {y + 1} {z} Items")
-        return [(word in out, f"the crafted harness has {word}" + ("" if word in out else f" (the chest: {out[:300]})"))
-                for word in ("red_harness", "soul_speed", "harness_armor", "11.0d")]
+        # One piece at a time: the reply shortens anything nested deeper to {...}.
+        out = []
+        for path, word in (("id", "red_harness"), ('components."minecraft:enchantments"', "soul_speed"),
+                           ('components."minecraft:attribute_modifiers"[0]', "harness_armor"),
+                           ('components."minecraft:attribute_modifiers"[0].amount', "11.0d")):
+            got = c.r.cmd(f"data get block {x} {y + 1} {z} Items[0].{path}")
+            out.append((word in got, f"the crafted harness has {word}" + ("" if word in got else f" (it said: {got[:200]})")))
+        return out
     return (Steps(c)
             .then(lambda: c.run(f"setblock {x + 1} {y} {z} minecraft:redstone_block"), dyed))
 
